@@ -1,7 +1,6 @@
 # Air Quality in Indian Cities: Prediction and Profiling
 
-MA515 (FDS) group project. Final report: [`report/main.pdf`](report/main.pdf) (LaTeX source `report/main.tex`). Longer draft with extra detail: [`report/report.md`](report/report.md).
-
+MA515 (FDS) group project. Final report: [`report/main.pdf`](report/main.pdf) (LaTeX source `report/main.tex`)
 ## Data
 
 - Source: Kaggle, "Air Quality Data in India (2015-2020)" (Vopani / Rohan Rao), compiled from the CPCB (Central Pollution Control Board) portal.
