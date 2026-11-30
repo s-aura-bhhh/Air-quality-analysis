@@ -6,10 +6,11 @@
 \usepackage{graphicx}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black,citecolor=blue!60!black}
 \setlist{itemsep=1pt,topsep=2pt,leftmargin=1.3em}
 \titlespacing*{\section}{0pt}{7pt}{3pt}
 \titlespacing*{\subsection}{0pt}{5pt}{2pt}
@@ -22,6 +23,7 @@
 \newcommand{\repo}{https://github.com/s-aura-bhhh/Air-quality-analysis}
 \newcommand{\nb}[2]{\href{\repo/blob/main/notebooks/#1}{\texttt{\color{blue!60!black}#2}}}
 \newcommand{\lnk}[2]{\href{#1}{\color{blue!60!black}#2}}
+\newcommand{\burl}[1]{\href{#1}{\color{blue!60!black}\nolinkurl{#1}}}
 
 \title{\vspace{-1.4cm}\textbf{Air Quality in Indian Cities: Prediction and Profiling}\\[4pt]
 \large MA515 Foundations of Data Science -- Group Project Report}
@@ -34,7 +36,7 @@
 
 %=============================================================
 \section{Introduction}
-Air pollution is a major health problem in Indian cities. The Central Pollution Control Board (CPCB) records daily pollutant levels and combines them into an Air Quality Index (AQI). An AQI above 200 (``Poor'' or worse) is harmful. If such days could be predicted a day in advance, people could be warned and authorities could act in time. We ask three questions:
+Air pollution is a major health problem in Indian cities. The Central Pollution Control Board (CPCB) records daily pollutant levels and combines them into an Air Quality Index (AQI)~\cite{cpcb}. An AQI above 200 (``Poor'' or worse) is harmful. If such days could be predicted a day in advance, people could be warned and authorities could act in time. We ask three questions:
 \begin{itemize}
 \item \textbf{RQ1.} Which pollutants drive the AQI, and how well can it be predicted from them? (regression, PCR)
 \item \textbf{RQ2.} Can we predict from today's readings whether tomorrow will be unhealthy (AQI $>200$)? (classification, ROC-AUC)
@@ -43,7 +45,7 @@ Air pollution is a major health problem in Indian cities. The Central Pollution 
 
 %=============================================================
 \section{Dataset}
-We used the Kaggle dataset \lnk{https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india}{\emph{Air Quality Data in India (2015--2020)}}, which was collected from the CPCB website. We used the daily city file \texttt{city\_day.csv}, since our questions are about cities and days. It has 29{,}531 rows for 26 cities, from 1 January 2015 to 1 July 2020. Each row has 12 pollutants (PM2.5, PM10, NO, NO$_2$, NO$_x$, NH$_3$, CO, SO$_2$, O$_3$, Benzene, Toluene, Xylene; in $\mu$g/m$^3$, except CO in mg/m$^3$), the AQI and the AQI category: Good ($\le$50), Satisfactory ($\le$100), Moderate ($\le$200), Poor ($\le$300), Very Poor ($\le$400) or Severe. There is one notebook per step, and each section heading below links to its notebook.
+We used the Kaggle dataset \lnk{https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india}{\emph{Air Quality Data in India (2015--2020)}}~\cite{kaggle}, which was collected from the CPCB website~\cite{cpcb}. We used the daily city file \texttt{city\_day.csv}, since our questions are about cities and days. It has 29{,}531 rows for 26 cities, from 1 January 2015 to 1 July 2020. Each row has 12 pollutants (PM2.5, PM10, NO, NO$_2$, NO$_x$, NH$_3$, CO, SO$_2$, O$_3$, Benzene, Toluene, Xylene; in $\mu$g/m$^3$, except CO in mg/m$^3$), the AQI and the AQI category: Good ($\le$50), Satisfactory ($\le$100), Moderate ($\le$200), Poor ($\le$300), Very Poor ($\le$400) or Severe. There is one notebook per step, and each section heading below links to its notebook. The analysis was done in Python with scikit-learn~\cite{sklearn} and statsmodels~\cite{statsmodels}.
 
 %=============================================================
 \section{Data cleaning \quad {\small(\nb{02_data_cleaning.ipynb}{02\_data\_cleaning})}}
@@ -152,7 +154,7 @@ Neural network & 51.4 & 33.0 & 19.9 & 0.866 & 0.886 & & &\\\bottomrule
 \caption{Regression results on the AQI scale. Left: same-day AQI. Right: tomorrow's AQI.}
 \end{table}
 
-CPCB computes a sub-index for each pollutant by interpolating between fixed breakpoints, and the AQI is the largest sub-index:
+CPCB computes a sub-index for each pollutant by interpolating between fixed breakpoints, and the AQI is the largest sub-index~\cite{cpcb}:
 \begin{equation}
 I_p=I_{lo}+\frac{I_{hi}-I_{lo}}{B_{hi}-B_{lo}}\,(c_p-B_{lo}),\qquad \text{AQI}=\max_p I_p .
 \end{equation}
@@ -204,7 +206,7 @@ Each city is one data point. We used 19 cities with at least a year of data, wit
 \begin{equation}
 S=\frac{X^\top X}{n-1}=V\,\frac{\Sigma^2}{n-1}\,V^\top,\qquad \lambda_j=\frac{\sigma_j^2}{n-1},\qquad T=XV=U\Sigma ,
 \end{equation}
-so the eigenvectors of the covariance matrix are the columns of $V$. PCA in scikit-learn and \texttt{numpy.linalg.svd} gave the same results (up to sign). PC1, PC2 and PC3 explain 42\%, 18\% and 14\% of the variance. PC1 is the overall pollution level, PC2 separates traffic gases (NO$_2$, O$_3$) from particulates, and PC3 is industrial pollution (CO, SO$_2$).
+so the eigenvectors of the covariance matrix are the columns of $V$. PCA in scikit-learn~\cite{sklearn} and \texttt{numpy.linalg.svd} gave the same results (up to sign). PC1, PC2 and PC3 explain 42\%, 18\% and 14\% of the variance. PC1 is the overall pollution level, PC2 separates traffic gases (NO$_2$, O$_3$) from particulates, and PC3 is industrial pollution (CO, SO$_2$).
 
 \textbf{Clustering.} We ran k-means on the first 4 PC scores, which explain 80\% of the variance. We chose $K$ by the silhouette score:
 \begin{equation}
@@ -267,6 +269,21 @@ Manish Kumar Chatakunda (2024MCB1302) & Clustering, report & Step 7, report and 
 \end{tabular}
 \captionof{table}{Contribution of each member.}\par}
 
-% If the course requires it, acknowledge AI assistance here, e.g.:
-% \textbf{Acknowledgement.} We used an AI assistant for help with code and writing; all analysis choices and results were checked by us.
+
+
+%=============================================================
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{kaggle} Vopani (Rohan Rao), \emph{Air Quality Data in India (2015--2020)}, Kaggle.\\
+\burl{https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india}
+
+\bibitem{cpcb} Central Pollution Control Board, \emph{National Air Quality Index} (2014), and the CPCB data portal.\\
+\burl{https://cpcb.nic.in/National-Air-Quality-Index/}, \burl{https://airquality.cpcb.gov.in/ccr/}
+
+\bibitem{sklearn} Pedregosa et al., \emph{Scikit-learn: Machine Learning in Python}, JMLR 12 (2011).\\
+\burl{https://jmlr.org/papers/v12/pedregosa11a.html}
+
+\bibitem{statsmodels} Seabold \& Perktold, \emph{statsmodels}, Proc.\ SciPy (2010).\\
+\burl{https://doi.org/10.25080/Majora-92bf1922-011}
+\end{thebibliography}
 \end{document}
